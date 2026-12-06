@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>おさそい状</title>
+<meta name="description" content="タップして、お返事をお願いします。">
+<meta property="og:title" content="おさそい状が届いています">
+<meta property="og:description" content="タップして、お返事をお願いします。">
+<meta property="og:type" content="website">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFF1F2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one sticker-like letter card on a dotted rose field; the "いいえ" button escapes into a full-viewport arena */
+  color-scheme: light;
+  --bg:#FFF1F2;
+  --bg-dot:#FECDD3;
+  --heart:#FDA4AF;
+  --card:#FFFFFF;
+  --ink:#4C0519;
+  --ink-soft:#7A2E44;
+  --ink-faint:#E3C2CB;
+  --primary:#E11D48;
+  --on-primary:#FFFFFF;
+  --accent:#FDE047;
+  --accent-soft:#FEF9C3;
+  --line:#06C755;
+  --danger:#BE123C;
+  --focus:#1D4ED8;
+  --font-display:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+  --font-body:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+  --radius:22px;
+  --bw:3px;
+  --ease-back:cubic-bezier(.34,1.56,.64,1);
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+  --ease-in:cubic-bezier(.3,0,1,1);
+  --t-quick:140ms;
+  --t-std:260ms;
+  --t-slow:420ms;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100%;display:flex;flex-direction:column;
+  font-family:var(--font-body);font-weight:500;font-size:16px;line-height:1.65;color:var(--ink);
+  background-color:var(--bg);
+  background-image:radial-gradient(var(--bg-dot) 1.5px,transparent 1.6px);
+  background-size:22px 22px;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;overflow-x:hidden;
+}
+main{
+  position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:max(28px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+}
+body.is-preview main{padding-top:76px}
+h1,h2,p{margin:0}
+h1{font-family:var(--font-display);font-weight:900;font-size:clamp(26px,7.4vw,34px);line-height:1.32;text-wrap:balance;word-break:auto-phrase;overflow-wrap:anywhere}
+h1:focus,h2:focus{outline:none}
+.ph{display:inline-block;max-width:100%}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.icon{width:20px;height:20px;flex:none;fill:currentColor}
+
+/* ambient layer */
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.sky svg{position:absolute;width:var(--sz,34px);height:var(--sz,34px);fill:var(--heart);opacity:.7;animation:drift var(--dur,11s) ease-in-out infinite alternate}
+.sky svg:nth-child(1){left:5%;top:8%;--sz:28px;--dur:10s;--rot:-14deg}
+.sky svg:nth-child(2){right:7%;top:16%;--sz:44px;--dur:13s;--rot:12deg}
+.sky svg:nth-child(3){left:10%;bottom:12%;--sz:40px;--dur:12s;--rot:8deg}
+.sky svg:nth-child(4){right:11%;bottom:20%;--sz:26px;--dur:9s;--rot:-10deg}
+.sky svg:nth-child(5){left:46%;top:3%;--sz:20px;--dur:14s;--rot:20deg}
+.sky svg:nth-child(6){left:30%;bottom:4%;--sz:22px;--dur:11s;--rot:-22deg}
+@keyframes drift{from{transform:translateY(0) rotate(var(--rot,0deg))}to{transform:translateY(-22px) rotate(calc(var(--rot,0deg) + 10deg))}}
+
+/* views and cards */
+.view{width:100%;max-width:440px;display:flex;flex-direction:column;gap:18px}
+.card{
+  position:relative;background:var(--card);border:var(--bw) solid var(--ink);border-radius:var(--radius);
+  box-shadow:0 6px 0 var(--ink);padding:26px 20px 22px;display:flex;flex-direction:column;gap:14px;
+}
+.view.is-entering .card,.view.is-entering .masthead{animation:pop-in var(--t-slow) var(--ease-back)}
+@keyframes pop-in{from{transform:translateY(16px) scale(.95)}to{transform:none}}
+.chip{
+  align-self:flex-start;background:var(--accent);color:var(--ink);border:2px solid var(--ink);border-radius:999px;
+  padding:1px 12px;font-weight:700;font-size:13px;transform:rotate(-3deg);
+}
+.chip-dark{background:var(--ink);color:#fff}
+.lede{color:var(--ink-soft);font-size:15px}
+.stamp{position:absolute;top:-20px;right:14px;width:54px;height:54px;fill:var(--primary);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round;transform:rotate(12deg);animation:beat 1.8s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:rotate(12deg) scale(1)}12%{transform:rotate(12deg) scale(1.12)}24%{transform:rotate(12deg) scale(1)}}
+
+/* buttons */
+.btn{
+  appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:10px 18px;
+  font:inherit;font-weight:700;font-size:17px;line-height:1.3;text-align:center;text-decoration:none;color:var(--ink);background:var(--card);
+  border:var(--bw) solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);cursor:pointer;
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  transition:transform var(--t-quick) var(--ease-out),box-shadow var(--t-quick) var(--ease-out);
+}
+@media (hover:hover){.btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--ink)}}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn:focus-visible,.mini:focus-visible,.foot a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.btn-primary{background:var(--primary);color:var(--on-primary)}
+.btn-line{background:var(--line)}
+.btn-ghost{min-height:44px;border-color:transparent;box-shadow:none;background:transparent;text-decoration:underline;text-underline-offset:4px;font-size:15px}
+@media (hover:hover){.btn-ghost:hover{transform:none;box-shadow:none;background:var(--bg)}}
+.btn-ghost:active{transform:none;box-shadow:none}
+.btn-big{min-height:64px;font-size:22px;font-weight:900}
+.btn-yes{--grow:1;transform:scale(var(--grow));transition:transform var(--t-std) var(--ease-back),box-shadow var(--t-quick) var(--ease-out)}
+@media (hover:hover){.btn-yes:hover{transform:translateY(-2px) scale(var(--grow))}}
+.btn-yes:active{transform:translateY(3px) scale(var(--grow))}
+
+/* the letter */
+.to-line{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.note{font-size:16px;overflow-wrap:anywhere}
+.from-line{align-self:flex-end;font-weight:700;overflow-wrap:anywhere}
+.facts{margin:0;display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:var(--bg);border:2px solid var(--ink);border-radius:14px}
+.facts>div{display:grid;grid-template-columns:4.2em 1fr;column-gap:8px;row-gap:2px}
+.facts dt{grid-column:1;font-weight:700;font-size:14px;color:var(--ink-soft);padding-top:1px}
+.facts dd{grid-column:2;margin:0;font-weight:700;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+.no-slot{position:relative;display:block;min-height:64px;border-radius:16px}
+.no-slot.is-empty{border:3px dashed var(--ink-faint)}
+.slot-note{display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--ink-soft)}
+.is-empty .slot-note{display:flex}
+.chase-status{min-height:1.65em;text-align:center;font-size:14px;font-weight:700;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+/* the escaping button */
+.arena{position:fixed;inset:0;z-index:30;pointer-events:none}
+.arena-box{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));left:calc(10px + env(safe-area-inset-left))}
+body.is-preview .arena-box{top:calc(64px + env(safe-area-inset-top))}
+.runner{position:absolute;left:0;top:0;pointer-events:auto;will-change:transform;transition:transform 200ms var(--ease-out)}
+.runner .btn{height:100%}
+@media (hover:hover){.runner .btn:hover{transform:none;box-shadow:0 4px 0 var(--ink)}}
+.btn-no.is-tired{background:var(--accent-soft);animation:pant .9s ease-in-out infinite}
+.btn-no.is-hop{animation:hop var(--hop-dur,240ms) var(--ease-out)}
+.btn-no.is-out{animation:poof-out 110ms var(--ease-in) forwards}
+.btn-no.is-in{animation:poof-in 240ms var(--ease-back)}
+.btn-no.is-caught{animation:caught 560ms var(--ease-out)}
+@keyframes hop{0%{transform:none}35%{transform:translateY(-12px) rotate(var(--tilt,6deg)) scale(1.06,.92)}100%{transform:none}}
+@keyframes poof-out{to{transform:scale(.2) rotate(-12deg);opacity:0}}
+@keyframes poof-in{from{transform:scale(.2) rotate(12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes pant{0%,100%{transform:rotate(-2deg) scale(1,1)}50%{transform:rotate(-2deg) scale(1.03,.94)}}
+@keyframes caught{0%{transform:none}20%{transform:scale(.9) rotate(-5deg)}45%{transform:scale(1.08) rotate(4deg)}70%{transform:scale(.97) rotate(-2deg)}100%{transform:none}}
+.bubble{
+  position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(calc(-50% + var(--shift,0px))) scale(0);transform-origin:50% 100%;
+  white-space:nowrap;background:var(--ink);color:#fff;font-size:14px;font-weight:700;line-height:1.4;padding:4px 12px;border-radius:999px;pointer-events:none;
+  transition:transform var(--t-quick) var(--ease-in);
+}
+.bubble.is-on{transform:translateX(calc(-50% + var(--shift,0px))) scale(1);transition:transform var(--t-std) var(--ease-back)}
+.runner.is-low .bubble{bottom:auto;top:calc(100% + 20px);transform-origin:50% 0}
+.stamina{position:absolute;left:10px;right:10px;top:calc(100% + 7px);height:8px;border-radius:99px;background:var(--card);border:2px solid var(--ink);overflow:hidden;pointer-events:none;transform:scaleX(0);transition:transform var(--t-std) var(--ease-back)}
+.stamina.is-on{transform:scaleX(1)}
+.stamina i{display:block;height:100%;background:var(--primary);transform-origin:0 50%;transform:scaleX(var(--s,1));transition:transform var(--t-std) var(--ease-out)}
+
+/* choices */
+.opts{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:10px}
+.opts legend{padding:0;margin-bottom:8px;font-weight:900;font-size:17px}
+.opt-list{display:flex;flex-direction:column;gap:8px}
+.opt-list label,.seg label{
+  display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:6px 10px;background:var(--card);
+  border:2px solid var(--ink);border-radius:12px;font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums;
+  transition:background-color var(--t-quick) var(--ease-out),box-shadow var(--t-quick) var(--ease-out);
+}
+.opt-list input:checked+label,.seg input:checked+label{background:var(--accent);box-shadow:0 3px 0 var(--ink)}
+.opt-list input:focus-visible+label,.seg input:focus-visible+label{outline:3px solid var(--focus);outline-offset:2px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg label{flex-direction:column;font-size:15px;line-height:1.3}
+.seg small{font-weight:500;font-size:12px;color:var(--ink-soft)}
+
+/* results */
+.stats{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats>div{border:2px solid var(--ink);border-radius:14px;padding:10px 8px;text-align:center;background:var(--bg)}
+.stats dt{font-size:13px;font-weight:700;color:var(--ink-soft)}
+.stats dd{margin:0;font-weight:700;font-size:15px}
+.stats b{font-size:34px;font-weight:900;line-height:1.2;margin-right:2px;font-variant-numeric:tabular-nums}
+.rank{align-self:center;font-weight:900;font-size:17px;background:var(--accent);border:2px solid var(--ink);border-radius:10px;padding:2px 14px;transform:rotate(-2deg)}
+.step{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:2px dashed var(--ink-faint)}
+.step h2{font-size:17px;font-weight:900;display:flex;align-items:center;gap:8px}
+.num{display:inline-grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;background:var(--ink);color:#fff;font-size:14px}
+.hint{font-size:13px;color:var(--ink-soft)}
+.foot{text-align:center;font-size:14px}
+.foot a{color:var(--ink);font-weight:700;text-underline-offset:4px;border-radius:4px}
+body.is-preview .foot{display:none}
+
+/* maker */
+.view-create{gap:20px}
+.masthead{display:flex;flex-direction:column;gap:10px}
+.masthead h1{font-size:clamp(28px,8.4vw,40px)}
+.create-grid,.form-col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.names{display:flex;flex-direction:column;gap:18px}
+.preview-col{display:none}
+form.card{gap:18px}
+form .opts legend{font-size:15px;font-weight:700;margin-bottom:6px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label,.field-label{font-weight:700;font-size:15px}
+.input{
+  appearance:none;-webkit-appearance:none;display:block;width:100%;min-width:0;min-height:48px;padding:10px 12px;
+  font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;
+}
+.input::placeholder{color:#A8808C}
+.input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.input[aria-invalid="true"]{border-color:var(--danger);background:#FFF5F6}
+.field-error{color:var(--danger);font-size:13px;font-weight:700}
+.dates{display:flex;flex-direction:column;gap:10px}
+.actions{display:flex;flex-direction:column;gap:10px}
+.notice{padding:10px 12px;border-radius:12px;background:var(--accent-soft);border:2px solid var(--ink);font-size:14px;font-weight:700}
+.link-box{display:flex;flex-direction:column;gap:12px}
+.link-out{resize:none;font-size:14px;line-height:1.5;word-break:break-all;font-family:ui-monospace,Consolas,monospace}
+.result h2{font-size:22px;font-weight:900;line-height:1.35}
+.col-label{font-weight:700;font-size:14px;color:var(--ink-soft);text-align:center}
+.phone{border:var(--bw) solid var(--ink);border-radius:36px;padding:26px 14px 30px;background-color:var(--bg);background-image:radial-gradient(var(--bg-dot) 1.5px,transparent 1.6px);background-size:22px 22px;box-shadow:0 6px 0 var(--ink)}
+.phone .card{padding:22px 16px 18px;gap:12px;box-shadow:0 5px 0 var(--ink)}
+.phone h2{font-weight:900;font-size:24px;line-height:1.32;overflow-wrap:anywhere}
+.fake{pointer-events:none;min-height:56px;font-size:19px;font-weight:900}
+.fake-no{animation:tease 3.4s var(--ease-out) infinite}
+@keyframes tease{0%,62%,100%{transform:none}70%{transform:translate(10px,-8px) rotate(6deg)}80%{transform:translate(-6px,4px) rotate(-4deg)}90%{transform:translate(4px,-2px) rotate(2deg)}}
+
+/* overlays */
+.preview-bar{
+  position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:35;display:flex;align-items:center;gap:10px;
+  padding:6px 6px 6px 16px;background:var(--ink);color:#fff;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;
+}
+.mini{font:inherit;font-weight:700;font-size:13px;color:var(--ink);background:var(--accent);border:0;border-radius:999px;min-height:36px;padding:4px 14px;cursor:pointer}
+#confetti{position:fixed;inset:0;z-index:40;pointer-events:none}
+.toast{
+  position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));z-index:50;transform:translate(-50%,220%);max-width:calc(100% - 32px);
+  background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;text-align:center;pointer-events:none;
+  transition:transform var(--t-std) var(--ease-in);
+}
+.toast.is-on{transform:translate(-50%,0);transition:transform var(--t-std) var(--ease-back)}
+
+/* wider screens */
+@media (min-width:600px){
+  .view{max-width:480px}
+  .card{padding:32px 28px 28px}
+}
+@media (min-width:880px){
+  main{padding-top:48px;padding-bottom:56px}
+  .view-create{max-width:940px}
+  .masthead{max-width:560px}
+  .masthead h1{font-size:46px}
+  .create-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px;align-items:start}
+  .preview-col{display:flex;flex-direction:column;gap:14px;position:sticky;top:28px}
+  .names{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .actions{flex-direction:row}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 2.9 4.5 6.6 4.5c2 0 3.6 1 5.4 3 1.8-2 3.4-3 5.4-3 3.7 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7 3v3M17 3v3M4 10h16M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.4 8.4 0 0 1-9 8 9.6 9.6 0 0 1-3.2-.6L4 20l1.3-3.7A7.6 7.6 0 0 1 3 11.5a8.4 8.4 0 0 1 9-8 8.4 8.4 0 0 1 9 8z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.5-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></symbol>
+  </defs>
+</svg>
+
+<div class="sky" aria-hidden="true">
+  <svg><use href="#i-heart"/></svg><svg><use href="#i-heart"/></svg><svg><use href="#i-heart"/></svg>
+  <svg><use href="#i-heart"/></svg><svg><use href="#i-heart"/></svg><svg><use href="#i-heart"/></svg>
+</div>
+
+<div id="preview-bar" class="preview-bar" hidden>
+  <span>お試し中（相手の画面）</span>
+  <button type="button" id="back-create" class="mini">作る画面に戻る</button>
+</div>
+
+<main>
+  <noscript><p class="notice">このページを開くには、JavaScriptを有効にしてください。</p></noscript>
+
+  <!-- 作る画面 -->
+  <section id="view-create" class="view view-create" hidden>
+    <header class="masthead">
+      <p class="chip">おさそい状メーカー</p>
+      <h1>「いいえ」が逃げる<br>おさそい状</h1>
+      <p class="lede">相手が「いいえ」を押そうとすると、ボタンが逃げます。本気で追いかければ押せます。リンクを作って、LINEで送るだけです。</p>
+    </header>
+    <div class="create-grid">
+      <div class="form-col">
+        <form id="form" class="card" novalidate>
+          <div class="names">
+            <div class="field">
+              <label for="f-from">あなたの名前</label>
+              <input class="input" id="f-from" name="from" type="text" maxlength="20" autocomplete="off" placeholder="例：ゆうき" aria-describedby="f-from-err">
+              <p class="field-error" id="f-from-err" hidden></p>
+            </div>
+            <div class="field">
+              <label for="f-to">相手の名前</label>
+              <input class="input" id="f-to" name="to" type="text" maxlength="20" autocomplete="off" placeholder="例：さくら" aria-describedby="f-to-err">
+              <p class="field-error" id="f-to-err" hidden></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-plan">何に誘いますか</label>
+            <input class="input" id="f-plan" name="plan" type="text" maxlength="20" autocomplete="off" value="デート" aria-describedby="f-plan-hint">
+            <p class="hint" id="f-plan-hint">「◯◯に行きませんか？」の◯◯に入ります。ごはん、映画、イルミネーションなど。</p>
+          </div>
+          <div class="field">
+            <span class="field-label">候補の日時（3つまで）</span>
+            <div class="dates">
+              <div class="field">
+                <label for="f-date1" class="hint">1つめ（必須）</label>
+                <input class="input" id="f-date1" name="date1" type="datetime-local" step="900" aria-describedby="f-date1-err">
+                <p class="field-error" id="f-date1-err" hidden></p>
+              </div>
+              <div class="field">
+                <label for="f-date2" class="hint">2つめ</label>
+                <input class="input" id="f-date2" name="date2" type="datetime-local" step="900" aria-describedby="f-date2-err">
+                <p class="field-error" id="f-date2-err" hidden></p>
+              </div>
+              <div class="field">
+                <label for="f-date3" class="hint">3つめ</label>
+                <input class="input" id="f-date3" name="date3" type="datetime-local" step="900" aria-describedby="f-date3-err">
+                <p class="field-error" id="f-date3-err" hidden></p>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-place">場所（なくてもOK）</label>
+            <input class="input" id="f-place" name="place" type="text" maxlength="40" autocomplete="off" placeholder="例：渋谷駅 ハチ公前">
+          </div>
+          <div class="field">
+            <label for="f-note">ひとこと（なくてもOK）</label>
+            <input class="input" id="f-note" name="note" type="text" maxlength="80" autocomplete="off" placeholder="例：おいしいお店を見つけました">
+          </div>
+          <fieldset class="opts">
+            <legend class="field-label">「いいえ」の逃げ足</legend>
+            <div class="seg">
+              <input class="sr-only" type="radio" name="level" id="lv-0" value="0"><label for="lv-0">やさしい<small>7回で捕まる</small></label>
+              <input class="sr-only" type="radio" name="level" id="lv-1" value="1" checked><label for="lv-1">ふつう<small>14回で捕まる</small></label>
+              <input class="sr-only" type="radio" name="level" id="lv-2" value="2"><label for="lv-2">鬼<small>24回で捕まる</small></label>
+            </div>
+            <p class="hint">追いかける手を止めると、「いいえ」は体力を回復します。</p>
+          </fieldset>
+          <div class="actions">
+            <button type="submit" class="btn btn-primary">リンクを作る</button>
+            <button type="button" id="try" class="btn"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>相手の画面を試す</button>
+          </div>
+        </form>
+
+        <div id="result" class="card result" hidden>
+          <p class="chip">できました</p>
+          <h2 id="result-title" tabindex="-1"></h2>
+          <p id="ctx-note" class="notice" hidden></p>
+          <div id="link-box" class="link-box">
+            <label for="link-out" class="sr-only">おさそい状のリンク</label>
+            <textarea id="link-out" class="input link-out" rows="4" readonly></textarea>
+            <a id="send-line" class="btn btn-line" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>LINEで送る</a>
+            <button type="button" id="copy-link" class="btn"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>リンクをコピー</button>
+          </div>
+          <button type="button" id="try2" class="btn btn-ghost">相手の画面を試す</button>
+        </div>
+      </div>
+
+      <aside class="preview-col" aria-hidden="true">
+        <p class="col-label">相手にはこう見えます</p>
+        <div class="phone">
+          <div class="card">
+            <p class="chip">おさそい状</p>
+            <p id="m-to" class="to-line"></p>
+            <h2 id="m-title"></h2>
+            <p id="m-note" class="note" hidden></p>
+            <dl id="m-facts" class="facts"></dl>
+            <p id="m-from" class="from-line"></p>
+            <div class="answers">
+              <span class="btn btn-primary fake">はい</span>
+              <span class="btn fake fake-no">いいえ</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 相手の画面：誘い -->
+  <section id="view-invite" class="view" hidden>
+    <div class="card">
+      <svg class="stamp" aria-hidden="true"><use href="#i-heart"/></svg>
+      <p class="chip">おさそい状</p>
+      <p id="ask-to" class="to-line"></p>
+      <h1 id="ask-title"></h1>
+      <p id="ask-note" class="note" hidden></p>
+      <dl id="ask-facts" class="facts"></dl>
+      <p id="ask-from" class="from-line"></p>
+      <div class="answers">
+        <button type="button" id="yes" class="btn btn-primary btn-big btn-yes">はい</button>
+        <span id="no-slot" class="no-slot">
+          <span class="slot-note" aria-hidden="true">逃走中</span>
+          <button type="button" id="no" class="btn btn-big btn-no" aria-describedby="no-hint"><span id="no-label">いいえ</span></button>
+        </span>
+      </div>
+      <p id="no-hint" class="sr-only">このボタンは、押そうとすると逃げます。くり返し押すと、つかまえられます。</p>
+      <p id="chase-status" class="chase-status" role="status"></p>
+    </div>
+  </section>
+
+  <!-- 相手の画面：はい -->
+  <section id="view-yes" class="view" hidden>
+    <div class="card">
+      <p class="chip">お返事ありがとう</p>
+      <h1 id="yes-title"><span class="ph">やった！</span><span class="ph">ありがとう</span></h1>
+      <p id="yes-tease" class="lede"></p>
+      <fieldset class="opts">
+        <legend>いつにしますか？</legend>
+        <div id="when-list" class="opt-list"></div>
+        <div id="other-wrap" class="field" hidden>
+          <label for="other-dt">希望の日時</label>
+          <input class="input" id="other-dt" type="datetime-local" step="900">
+        </div>
+      </fieldset>
+      <p id="decide-err" class="field-error" role="alert" hidden></p>
+      <button type="button" id="decide" class="btn btn-primary btn-big">この日に決める</button>
+    </div>
+  </section>
+
+  <!-- 相手の画面：決定 -->
+  <section id="view-done" class="view" hidden>
+    <div class="card">
+      <p class="chip">決まり</p>
+      <h1 id="done-title"></h1>
+      <dl id="done-facts" class="facts"></dl>
+      <div class="step">
+        <h2><span class="num">1</span>予定はもう作ってあります</h2>
+        <p class="hint">押して保存するだけで、カレンダーに入ります。</p>
+        <a id="gcal" class="btn btn-primary" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>Googleカレンダーに入れる</a>
+        <a id="ics" class="btn"><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>iPhoneカレンダーに入れる</a>
+      </div>
+      <div class="step">
+        <h2><span class="num">2</span><span id="reply-head"></span></h2>
+        <a id="reply-line" class="btn btn-line" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>LINEで返事を送る</a>
+        <button type="button" id="reply-copy" class="btn btn-ghost">返事の文をコピー</button>
+      </div>
+    </div>
+    <p class="foot"><a class="make-own">自分もおさそい状を作る</a></p>
+  </section>
+
+  <!-- 相手の画面：いいえ -->
+  <section id="view-no" class="view" hidden>
+    <div class="card">
+      <p class="chip chip-dark">つかまりました</p>
+      <h1><span class="ph">どんだけ</span><span class="ph">嫌だったんですか</span></h1>
+      <dl class="stats">
+        <div><dt>追いかけた回数</dt><dd><b id="st-n">0</b>回</dd></div>
+        <div><dt>かかった時間</dt><dd><b id="st-s">0.0</b>秒</dd></div>
+      </dl>
+      <p id="st-rank" class="rank"></p>
+      <p id="no-body" class="lede"></p>
+      <a id="no-line" class="btn btn-line" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>LINEで結果を送る</a>
+      <button type="button" id="no-copy" class="btn btn-ghost">結果の文をコピー</button>
+      <button type="button" id="no-undo" class="btn">やっぱり行く</button>
+    </div>
+    <p class="foot"><a class="make-own">自分もおさそい状を作る</a></p>
+  </section>
+
+  <!-- 誘った側の画面：返事 -->
+  <section id="view-receipt" class="view" hidden>
+    <div class="card">
+      <p class="chip">返事が届きました</p>
+      <h1 id="rc-title"></h1>
+      <p id="rc-lede" class="lede"></p>
+      <dl id="rc-facts" class="facts" hidden></dl>
+      <dl id="rc-stats" class="stats" hidden>
+        <div><dt>追いかけた回数</dt><dd><b id="rc-n">0</b>回</dd></div>
+        <div><dt>かかった時間</dt><dd><b id="rc-s">0.0</b>秒</dd></div>
+      </dl>
+      <div id="rc-cal" class="step" hidden>
+        <h2>自分のカレンダーにも入れる</h2>
+        <a id="rc-gcal" class="btn btn-primary" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>Googleカレンダーに入れる</a>
+        <a id="rc-ics" class="btn"><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>iPhoneカレンダーに入れる</a>
+      </div>
+      <a id="rc-new" class="btn make-own">新しいおさそい状を作る</a>
+    </div>
+  </section>
+</main>
+
+<div class="arena">
+  <div id="arena-box" class="arena-box"></div>
+  <div id="runner" class="runner" hidden>
+    <span id="bubble" class="bubble" aria-hidden="true"></span>
+    <span id="stamina" class="stamina" aria-hidden="true"><i></i></span>
+  </div>
+</div>
+<canvas id="confetti" aria-hidden="true" hidden></canvas>
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ---------- 小道具 ---------- */
+  const $ = (id) => document.getElementById(id);
+  const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), Math.max(lo, hi));
+  const pad = (n) => String(n).padStart(2, '0');
+  const now = () => performance.now();
+  const str = (v, max) => (typeof v === 'string' ? v : '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
+  const int = (v, max) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(Math.max(n, 0), max) : 0; };
+  const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* 対応していない端末は何もしない */ } };
+
+  /* ---------- 開かれている場所 ---------- */
+  const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+  const isLocal = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const CTX = framed ? 'demo' : (isLocal ? 'local' : 'public');
+  const BASE = location.href.split('#')[0].split('?')[0];
+
+  /* ---------- リンクに載せるデータ（#以降なのでサーバーには送られない） ---------- */
+  function encode(obj) {
+    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+    let bin = '';
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function decode(s) {
+    try {
+      const b64 = s.replace(/-/g, '+').replace(/_/g, '/');
+      const bin = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
+      return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
+    } catch (e) { return null; }
+  }
+  // LINEの中のブラウザではカレンダー追加が不安定なので、外のブラウザで開かせる
+  const linkFor = (key, obj) => `${BASE}?openExternalBrowser=1#${key}=${encode(obj)}`;
+  const lineUrl = (text) => `https://line.me/R/share?text=${encodeURIComponent(text)}`;
+
+  /* ---------- 日時（すべて日本時間として扱う） ---------- */
+  function parseDT(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(typeof s === 'string' ? s : '');
+    if (!m) return null;
+    const p = { y: +m[1], mo: +m[2], d: +m[3], h: +m[4], mi: +m[5] };
+    if (p.y < 2020 || p.y > 2100 || p.mo < 1 || p.mo > 12 || p.d < 1 || p.d > 31 || p.h > 23 || p.mi > 59) return null;
+    return p;
+  }
+  const keyDT = (p) => `${p.y}-${pad(p.mo)}-${pad(p.d)}T${pad(p.h)}:${pad(p.mi)}`;
+  const fmtDT = (p) => `${p.mo}月${p.d}日(${'日月火水木金土'[new Date(Date.UTC(p.y, p.mo - 1, p.d)).getUTCDay()]}) ${p.h}:${pad(p.mi)}`;
+  const jstMs = (p, addMin) => Date.UTC(p.y, p.mo - 1, p.d, p.h - 9, p.mi + (addMin || 0));
+  const isPast = (p) => jstMs(p) < Date.now();
+  function utcStamp(p, addMin) {
+    const d = new Date(jstMs(p, addMin));
+    return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
+  }
+
+  /* ---------- カレンダー ---------- */
+  const DURATION_MIN = 120;
+  function gcalUrl(ev) {
+    const q = new URLSearchParams({ action: 'TEMPLATE', text: ev.title, dates: `${utcStamp(ev.when)}/${utcStamp(ev.when, DURATION_MIN)}` });
+    if (ev.details) q.set('details', ev.details);
+    if (ev.place) q.set('location', ev.place);
+    return `https://calendar.google.com/calendar/render?${q.toString()}`;
+  }
+  const icsEsc = (s) => String(s).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+  function icsFold(line) {
+    const enc = new TextEncoder();
+    let out = '', cur = '', bytes = 0;
+    for (const ch of line) {
+      const b = enc.encode(ch).length;
+      if (bytes + b > 73) { out += `${cur}\r\n `; cur = ''; bytes = 1; }
+      cur += ch; bytes += b;
+    }
+    return out + cur;
+  }
+  function icsText(ev) {
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const uid = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}@osasoi`;
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//osasoi//JA', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+      `UID:${uid}`, `DTSTAMP:${stamp}`, `DTSTART:${utcStamp(ev.when)}`, `DTEND:${utcStamp(ev.when, DURATION_MIN)}`, `SUMMARY:${icsEsc(ev.title)}`];
+    if (ev.place) lines.push(`LOCATION:${icsEsc(ev.place)}`);
+    if (ev.details) lines.push(`DESCRIPTION:${icsEsc(ev.details)}`);
+    lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Reminder', 'TRIGGER:-PT2H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR');
+    return `${lines.map(icsFold).join('\r\n')}\r\n`;
+  }
+  const blobUrls = new Map();
+  function setCalLinks(gEl, iEl, ev) {
+    gEl.href = gcalUrl(ev);
+    iEl.hidden = CTX === 'demo';
+    const text = icsText(ev);
+    const dataUri = `data:text/calendar;charset=utf-8,${encodeURIComponent(text)}`;
+    const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let href = dataUri;
+    if (!ios) {
+      try {
+        if (blobUrls.has(iEl)) URL.revokeObjectURL(blobUrls.get(iEl));
+        href = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' }));
+        blobUrls.set(iEl, href);
+      } catch (e) { href = dataUri; }
+    }
+    iEl.href = href;
+    iEl.setAttribute('download', 'osasoi.ics');
+  }
+
+  /* ---------- 受け取ったデータの検査 ---------- */
+  function cleanInvite(o) {
+    if (!o || typeof o !== 'object') return null;
+    const c = [...new Set((Array.isArray(o.c) ? o.c : []).map((s) => parseDT(s)).filter(Boolean).map(keyDT))].sort().slice(0, 3);
+    const d = { f: str(o.f, 20), t: str(o.t, 20), p: str(o.p, 20) || 'デート', c, w: str(o.w, 40), n: str(o.n, 80), l: [0, 1, 2].includes(o.l) ? o.l : 1 };
+    return d.f && d.t ? d : null;
+  }
+  function cleanReceipt(o) {
+    if (!o || typeof o !== 'object') return null;
+    const when = parseDT(o.d);
+    const r = { f: str(o.f, 20), t: str(o.t, 20), p: str(o.p, 20) || 'デート', w: str(o.w, 40), a: o.a === 'y' ? 'y' : 'n',
+      d: when ? keyDT(when) : '', o: o.o ? 1 : 0, n: int(o.n, 9999), s: int(o.s, 99999), k: str(o.k, 1), u: o.u ? 1 : 0 };
+    if (!r.f || !r.t) return null;
+    if (r.a === 'y' && !r.d) return null;
+    return r;
+  }
+
+  /* ---------- 画面の切り替え ---------- */
+  const VIEWS = ['create', 'invite', 'yes', 'done', 'no', 'receipt'];
+  let invite = null, answer = null, preview = false;
+  let toastTimer = 0;
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg; el.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('is-on'), 2400);
+  }
+  function show(name) {
+    VIEWS.forEach((v) => { const el = $(`view-${v}`); el.hidden = v !== name; el.classList.remove('is-entering'); });
+    const el = $(`view-${name}`);
+    void el.offsetWidth;
+    el.classList.add('is-entering');
+    runner.hidden = !(name === 'invite' && chase.free);
+    window.scrollTo(0, 0);
+    const h = el.querySelector('h1');
+    if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+  }
+  // 見出しを文節ごとの塊にして、変な位置で折り返さないようにする
+  function phrases(el, parts) {
+    el.textContent = '';
+    parts.forEach((t) => { const s = document.createElement('span'); s.className = 'ph'; s.textContent = t; el.appendChild(s); });
+  }
+  function facts(dl, rows) {
+    dl.textContent = '';
+    rows.forEach(([k, vals]) => {
+      const div = document.createElement('div');
+      const dt = document.createElement('dt'); dt.textContent = k; div.appendChild(dt);
+      vals.forEach((v) => { const dd = document.createElement('dd'); dd.textContent = v; div.appendChild(dd); });
+      dl.appendChild(div);
+    });
+    dl.hidden = rows.length === 0;
+  }
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* 下の方法で試す */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy'); ta.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+  const copyAndTell = async (text) => toast((await copyText(text)) ? 'コピーしました' : 'コピーできませんでした');
+
+  /* ---------- 逃げる「いいえ」 ---------- */
+  const LEVELS = [7, 14, 24];
+  const LINES = [
+    ['おっと', 'あぶない', 'そっちじゃないよ'],
+    ['まだ追う？', '「はい」はあっち', 'ついてこないで'],
+    ['しつこい…！', '本気じゃん', 'ちょ、待って'],
+    ['ぜぇ…ぜぇ…', '足が…', 'そろそろ限界'],
+  ];
+  const yesBtn = $('yes'), noBtn = $('no'), noLabel = $('no-label'), slot = $('no-slot'), runner = $('runner');
+  const bubble = $('bubble'), staminaEl = $('stamina'), statusEl = $('chase-status'), arenaBoxEl = $('arena-box');
+  const chase = { max: 14, stamina: 14, dodges: 0, t0: 0, last: 0, free: false, x: 0, y: 0, w: 0, h: 0, busyUntil: 0, pending: 0, done: true, downAt: 0, px: 0, py: 0 };
+  let bubbleTimer = 0, moveTimer = 0, lastLine = '';
+
+  const tired = () => chase.stamina < 0.35;
+  const fatigue = () => 1 - chase.stamina / chase.max;
+
+  function resetChase(level) {
+    clearTimeout(chase.pending); clearTimeout(bubbleTimer); clearTimeout(moveTimer);
+    Object.assign(chase, { max: LEVELS[level] || 14, dodges: 0, t0: 0, last: 0, free: false, x: 0, y: 0, busyUntil: 0, pending: 0, done: false, downAt: -1e4 });
+    chase.stamina = chase.max;
+    slot.appendChild(noBtn);
+    slot.classList.remove('is-empty'); slot.style.minHeight = '';
+    runner.hidden = true; runner.style.transform = ''; runner.classList.remove('is-low');
+    noBtn.className = 'btn btn-big btn-no'; noLabel.textContent = 'いいえ';
+    bubble.classList.remove('is-on');
+    staminaEl.classList.remove('is-on'); staminaEl.style.setProperty('--s', '1');
+    yesBtn.style.setProperty('--grow', '1');
+    statusEl.textContent = '';
+  }
+  function arenaBox() {
+    const r = arenaBoxEl.getBoundingClientRect();
+    return { l: r.left, t: r.top, r: Math.max(r.left, r.right - chase.w), b: Math.max(r.top, r.bottom - chase.h) };
+  }
+  function setPos(x, y, dur) {
+    runner.style.transitionDuration = `${dur}ms`;
+    runner.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+    chase.x = x; chase.y = y;
+    runner.classList.toggle('is-low', y < 76);
+  }
+  // 最初に逃げる時、カードの中から画面全体の層へ移す
+  function freeRunner() {
+    if (chase.free) return;
+    const r = noBtn.getBoundingClientRect();
+    chase.w = r.width; chase.h = r.height;
+    slot.style.minHeight = `${r.height}px`;
+    slot.classList.add('is-empty');
+    runner.style.width = `${r.width}px`; runner.style.height = `${r.height}px`;
+    runner.insertBefore(noBtn, runner.firstChild);
+    runner.hidden = false;
+    setPos(r.left, r.top, 0);
+    void runner.offsetWidth;
+    chase.free = true;
+  }
+  function overlapsYes(x, y, padPx) {
+    const r = yesBtn.getBoundingClientRect();
+    return !(x + chase.w < r.left - padPx || x > r.right + padPx || y + chase.h < r.top - padPx || y > r.bottom + padPx);
+  }
+  // 指から程よく離れた、届く場所へ跳ぶ
+  function hopTarget(px, py, box) {
+    const ideal = Math.min(300, Math.hypot(box.r - box.l + chase.w, box.b - box.t + chase.h) * 0.5);
+    let best = null, bestScore = -Infinity;
+    for (let i = 0; i < 28; i += 1) {
+      const x = box.l + Math.random() * Math.max(0, box.r - box.l);
+      const y = box.t + Math.random() * Math.max(0, box.b - box.t);
+      if (overlapsYes(x, y, 22)) continue;
+      const d = Math.hypot(x + chase.w / 2 - px, y + chase.h / 2 - py);
+      let score = -Math.abs(d - ideal);
+      if (d < 120) score -= 500;
+      if (Math.hypot(x - chase.x, y - chase.y) < 90) score -= 300;
+      if (score > bestScore) { bestScore = score; best = { x, y }; }
+    }
+    return best || { x: box.l, y: box.t };
+  }
+  // カーソルと反対の方向へ走る。追い詰められたら消えて別の場所に出る
+  function runTarget(px, py, box, f) {
+    const r = noBtn.getBoundingClientRect();
+    let ang = Math.atan2(r.top + r.height / 2 - py, r.left + r.width / 2 - px);
+    ang += (Math.random() - 0.5) * 1.4;
+    const dist = 230 - 110 * f;
+    const x = clamp(r.left + Math.cos(ang) * dist, box.l, box.r);
+    const y = clamp(r.top + Math.sin(ang) * dist, box.t, box.b);
+    if (Math.hypot(x + r.width / 2 - px, y + r.height / 2 - py) < 130 || overlapsYes(x, y, 12)) {
+      return Object.assign(hopTarget(px, py, box), { poof: true });
+    }
+    return { x, y, poof: false };
+  }
+  function pickLine(f) {
+    const set = LINES[Math.min(3, Math.floor(f * 4))];
+    let s = set[0];
+    for (let i = 0; i < 6; i += 1) { s = set[Math.floor(Math.random() * set.length)]; if (s !== lastLine) break; }
+    lastLine = s;
+    return s;
+  }
+  function say(text, hold) {
+    clearTimeout(bubbleTimer);
+    bubble.textContent = text;
+    const bw = bubble.offsetWidth, vw = document.documentElement.clientWidth, cx = chase.x + chase.w / 2;
+    bubble.style.setProperty('--shift', `${Math.round(clamp(cx, 8 + bw / 2, vw - 8 - bw / 2) - cx)}px`);
+    bubble.classList.add('is-on');
+    bubbleTimer = setTimeout(() => bubble.classList.remove('is-on'), hold);
+  }
+  function paintStamina() {
+    staminaEl.style.setProperty('--s', String(clamp(chase.stamina / chase.max, 0, 1)));
+    if (chase.dodges >= 3) staminaEl.classList.add('is-on');
+  }
+  function afterMove() {
+    paintStamina();
+    yesBtn.style.setProperty('--grow', String(1 + 0.14 * fatigue()));
+    statusEl.textContent = `「いいえ」に逃げられた回数 ${chase.dodges}`;
+    if (tired()) {
+      noBtn.classList.add('is-tired'); noLabel.textContent = 'いいえ…';
+      say('もう…逃げられない…', 2800);
+    } else {
+      say(pickLine(fatigue()), 1000);
+    }
+  }
+  function flee(px, py, kind) {
+    if (chase.done) return;
+    freeRunner();
+    const t = now();
+    if (!chase.t0) chase.t0 = t;
+    chase.dodges += 1; chase.last = t;
+    chase.stamina = Math.max(0, chase.stamina - (kind === 'mouse' ? 0.7 : 1));
+    const f = fatigue(), box = arenaBox();
+    const target = kind === 'mouse' ? runTarget(px, py, box, f) : hopTarget(px, py, box);
+    const dur = reduced ? 0 : Math.round((kind === 'mouse' ? 150 : 220) + f * 170);
+    clearTimeout(moveTimer);
+    noBtn.classList.remove('is-hop', 'is-out', 'is-in');
+    if (target.poof && !reduced) {
+      noBtn.classList.add('is-out');
+      chase.busyUntil = t + 380;
+      moveTimer = setTimeout(() => {
+        setPos(target.x, target.y, 0);
+        noBtn.classList.remove('is-out');
+        void noBtn.offsetWidth;
+        noBtn.classList.add('is-in');
+        afterMove();
+      }, 120);
+      return;
+    }
+    void noBtn.offsetWidth;
+    noBtn.style.setProperty('--hop-dur', `${Math.max(dur, 1)}ms`);
+    noBtn.style.setProperty('--tilt', `${target.x > chase.x ? 7 : -7}deg`);
+    if (!reduced) noBtn.classList.add('is-hop');
+    chase.busyUntil = t + dur;
+    setPos(target.x, target.y, dur);
+    afterMove();
+  }
+  function elapsed() { return chase.t0 ? Math.min(Math.round((now() - chase.t0) / 100), 99999) : 0; }
+  function catchNo(how) {
+    if (chase.done) return;
+    chase.done = true;
+    clearTimeout(chase.pending); chase.pending = 0; clearTimeout(moveTimer);
+    answer = { a: 'n', n: chase.dodges, s: elapsed(), k: how, d: '', o: 0, u: 0 };
+    noBtn.classList.remove('is-tired', 'is-hop', 'is-in', 'is-out');
+    void noBtn.offsetWidth;
+    noBtn.classList.add('is-caught');
+    if (chase.free) say('つかまった…！', 1500);
+    buzz(30);
+    setTimeout(() => { renderNo(); show('no'); }, reduced ? 0 : 720);
+  }
+  function distToBtn(x, y) {
+    const r = noBtn.getBoundingClientRect();
+    return Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+  }
+
+  // マウス：近づくと逃げる。疲れるほど反応が遅れ、逃げる距離も短くなる
+  document.addEventListener('pointermove', (e) => {
+    if (chase.done || e.pointerType === 'touch') return;
+    chase.px = e.clientX; chase.py = e.clientY;
+    if (chase.pending || tired() || now() < chase.busyUntil) return;
+    const f = fatigue();
+    if (distToBtn(e.clientX, e.clientY) > 78 - 38 * f) return;
+    const delay = f * f * 230;
+    if (delay < 16) { flee(e.clientX, e.clientY, 'mouse'); return; }
+    chase.pending = setTimeout(() => { chase.pending = 0; flee(chase.px, chase.py, 'mouse'); }, delay);
+  }, { passive: true });
+
+  // 指：触れた瞬間に逃げる。体力が尽きていれば、その一押しでつかまる
+  document.addEventListener('pointerdown', (e) => {
+    if (chase.done) return;
+    const onBtn = noBtn.contains(e.target);
+    if (e.pointerType !== 'touch') {
+      if (onBtn && e.button === 0) {
+        chase.downAt = now();
+        if (tired() || now() - chase.last > 70) catchNo('m');
+      }
+      return;
+    }
+    if (!onBtn && distToBtn(e.clientX, e.clientY) > 20) return;
+    chase.downAt = now();
+    if (tired()) { if (onBtn) catchNo('t'); return; }
+    flee(e.clientX, e.clientY, 'touch');
+  }, true);
+
+  // キーボードや読み上げで押された時は、逃げずに受け取る
+  noBtn.addEventListener('click', () => {
+    if (chase.done || now() - chase.downAt < 900) return;
+    catchNo('k');
+  });
+  noBtn.addEventListener('animationend', (e) => {
+    if (e.animationName === 'hop') noBtn.classList.remove('is-hop');
+    if (e.animationName === 'poof-in') noBtn.classList.remove('is-in');
+  });
+
+  // 手を止めると体力が戻る
+  setInterval(() => {
+    if (chase.done || !chase.free || chase.stamina >= chase.max) return;
+    const wasTired = tired();
+    if (now() - chase.last < (wasTired ? 4500 : 2500)) return;
+    chase.stamina = Math.min(chase.max, wasTired ? 2 : chase.stamina + 0.5);
+    if (wasTired) { noBtn.classList.remove('is-tired'); noLabel.textContent = 'いいえ'; say('ふう、回復した', 1400); }
+    paintStamina();
+  }, 500);
+
+  window.addEventListener('resize', () => {
+    if (!chase.free || chase.done) return;
+    const b = arenaBox();
+    setPos(clamp(chase.x, b.l, b.r), clamp(chase.y, b.t, b.b), 0);
+  });
+
+  yesBtn.addEventListener('click', () => {
+    if (chase.done) return;
+    chase.done = true;
+    clearTimeout(chase.pending); chase.pending = 0;
+    answer = { a: 'y', n: chase.dodges, s: elapsed(), k: '', d: '', o: 0, u: 0 };
+    buzz(15);
+    confetti();
+    renderYes();
+    show('yes');
+  });
+
+  /* ---------- 紙吹雪 ---------- */
+  function confetti() {
+    if (reduced) return;
+    const cv = $('confetti');
+    const ctx = cv.getContext && cv.getContext('2d');
+    if (!ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = window.innerWidth, H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = `${W}px`; cv.style.height = `${H}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cv.hidden = false;
+    const colors = ['#E11D48', '#FB7185', '#FDE047', '#EA580C', '#4C0519'];
+    const parts = Array.from({ length: Math.min(150, Math.round(W / 4) + 50) }, () => {
+      const ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.9, sp = 7 + Math.random() * 11;
+      return { x: W / 2, y: H * 0.62, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp * 1.25, w: 6 + Math.random() * 7, h: 8 + Math.random() * 8,
+        r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.4, c: colors[Math.floor(Math.random() * colors.length)] };
+    });
+    const t0 = now();
+    let last = t0;
+    const frame = (t) => {
+      const dt = Math.min(34, t - last) / 16.67, age = t - t0;
+      last = t;
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalAlpha = age > 1700 ? Math.max(0, 1 - (age - 1700) / 500) : 1;
+      parts.forEach((p) => {
+        p.vy += 0.32 * dt; p.vx *= 0.99; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      });
+      if (age < 2200) requestAnimationFrame(frame); else { ctx.clearRect(0, 0, W, H); cv.hidden = true; }
+    };
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- 相手の画面 ---------- */
+  function startInvite(data, isPreview) {
+    invite = data; answer = null; preview = isPreview;
+    document.body.classList.toggle('is-preview', preview);
+    $('preview-bar').hidden = !preview;
+    document.title = `${data.f}さんからのおさそい状`;
+    $('ask-to').textContent = `${data.t}さんへ`;
+    phrases($('ask-title'), [`${data.p}に`, '行きませんか？']);
+    $('ask-note').textContent = data.n; $('ask-note').hidden = !data.n;
+    const rows = [];
+    if (data.c.length) rows.push(['いつ', data.c.map((s) => fmtDT(parseDT(s)))]);
+    if (data.w) rows.push(['どこで', [data.w]]);
+    facts($('ask-facts'), rows);
+    $('ask-from').textContent = `${data.f}より`;
+    resetChase(data.l);
+    show('invite');
+  }
+  function syncOther() {
+    const sel = document.querySelector('input[name="when"]:checked');
+    $('other-wrap').hidden = !(sel && sel.value === 'other');
+  }
+  function renderYes() {
+    const n = answer.n, f = invite.f;
+    $('yes-tease').textContent = answer.u ? `「いいえ」をつかまえたのに、来てくれるんですね。${f}さんが泣いて喜びます。`
+      : n > 0 ? `「いいえ」を${n}回追いかけたことは、${f}さんにも伝わります。`
+      : `迷わず「はい」。${f}さんが泣いて喜びます。`;
+    const list = $('when-list');
+    list.textContent = '';
+    const opts = invite.c.map((s, i) => ({ id: `when-${i}`, value: s, label: fmtDT(parseDT(s)) }));
+    opts.push({ id: 'when-other', value: 'other', label: invite.c.length ? 'ほかの日がいい' : '日時を自分で決める' });
+    opts.forEach((o, i) => {
+      const input = document.createElement('input');
+      input.type = 'radio'; input.name = 'when'; input.id = o.id; input.value = o.value; input.className = 'sr-only';
+      if (i === 0 && opts.length <= 2) input.checked = true;
+      const label = document.createElement('label');
+      label.htmlFor = o.id; label.textContent = o.label;
+      list.append(input, label);
+    });
+    $('other-dt').value = '';
+    $('decide-err').hidden = true;
+    syncOther();
+  }
+  $('when-list').addEventListener('change', syncOther);
+  $('decide').addEventListener('click', () => {
+    const sel = document.querySelector('input[name="when"]:checked');
+    let val = sel ? sel.value : '', other = 0, msg = '';
+    if (!sel) msg = '日にちを選んでください。';
+    else if (val === 'other') {
+      other = 1;
+      const p = parseDT($('other-dt').value);
+      if (!p) msg = '希望の日時を入れてください。';
+      else if (isPast(p)) msg = '過ぎた日時になっています。これからの日時を入れてください。';
+      else val = keyDT(p);
+    }
+    const err = $('decide-err');
+    err.textContent = msg; err.hidden = !msg;
+    if (msg) return;
+    answer.d = val; answer.o = other;
+    renderDone();
+    show('done');
+  });
+  function receiptLink() {
+    if (CTX === 'demo') return '';
+    return linkFor('r', { f: invite.f, t: invite.t, p: invite.p, w: invite.w, a: answer.a, d: answer.d, o: answer.o, n: answer.n, s: answer.s, k: answer.k, u: answer.u });
+  }
+  function replyText() {
+    const lines = ['おさそい状の返事です。'];
+    if (answer.a === 'y') {
+      lines.push(`「はい」${fmtDT(parseDT(answer.d))}の${invite.p}、${answer.o ? 'この日時なら行けます。' : '行きます！'}`);
+    } else if (answer.n === 0) {
+      lines.push('「いいえ」を一発でつかまえました。');
+    } else {
+      lines.push(`「いいえ」を${answer.n}回追いかけて、${(answer.s / 10).toFixed(1)}秒でつかまえました。`);
+    }
+    const link = receiptLink();
+    if (link) lines.push('▼くわしい結果', link);
+    return lines.join('\n');
+  }
+  function renderDone() {
+    const p = parseDT(answer.d), when = fmtDT(p), title = `${invite.f}さんと${invite.p}`;
+    phrases($('done-title'), answer.o ? [`${when}で`, '返事します'] : [when, 'に決まりました']);
+    const rows = [['なにを', [title]]];
+    if (invite.w) rows.push(['どこで', [invite.w]]);
+    facts($('done-facts'), rows);
+    setCalLinks($('gcal'), $('ics'), { title, when: p, place: invite.w, details: invite.n });
+    $('reply-head').textContent = `${invite.f}さんに返事を送る`;
+    $('reply-line').href = lineUrl(replyText());
+  }
+  $('reply-copy').addEventListener('click', () => copyAndTell(replyText()));
+  function rank(a) {
+    if (a.k === 'k') return 'キーボードの抜け道';
+    if (a.n === 0) return '一撃必殺';
+    if (a.s < 50) return '秒殺';
+    if (a.n >= 20) return '執念のハンター';
+    return '本気の拒否';
+  }
+  function renderNo() {
+    $('st-n').textContent = String(answer.n);
+    $('st-s').textContent = (answer.s / 10).toFixed(1);
+    $('st-rank').textContent = `称号「${rank(answer)}」`;
+    $('no-body').textContent = `お返事は「いいえ」で受け取りました。ここまで追いかけた熱意ごと、${invite.f}さんに伝えてあげてください。`;
+    $('no-line').href = lineUrl(replyText());
+  }
+  $('no-copy').addEventListener('click', () => copyAndTell(replyText()));
+  $('no-undo').addEventListener('click', () => {
+    answer = { a: 'y', n: answer.n, s: answer.s, k: answer.k, d: '', o: 0, u: 1 };
+    confetti();
+    renderYes();
+    show('yes');
+  });
+
+  /* ---------- 誘った側の画面（返事） ---------- */
+  function showReceipt(r) {
+    document.title = `${r.t}さんからの返事`;
+    const yes = r.a === 'y';
+    phrases($('rc-title'), [`${r.t}さんの`, '返事は', yes ? '「はい」' : '「いいえ」']);
+    let lede;
+    if (yes) {
+      lede = r.u ? '一度「いいえ」をつかまえてから、「はい」に変えてくれました。'
+        : r.n > 0 ? `ちなみに、「いいえ」を${r.n}回追いかけた形跡があります。` : '迷わず「はい」を押してくれました。';
+    } else {
+      lede = `どんだけ嫌だったんですか、と聞いておきました。称号は「${rank(r)}」。次はごはんくらいから誘ってみましょう。`;
+    }
+    $('rc-lede').textContent = lede;
+    const rows = [];
+    if (yes) {
+      const p = parseDT(r.d);
+      rows.push([r.o ? '希望日' : 'いつ', [fmtDT(p)]], ['なにを', [`${r.t}さんと${r.p}`]]);
+      if (r.w) rows.push(['どこで', [r.w]]);
+      setCalLinks($('rc-gcal'), $('rc-ics'), { title: `${r.t}さんと${r.p}`, when: p, place: r.w, details: '' });
+    }
+    facts($('rc-facts'), rows);
+    $('rc-cal').hidden = !yes;
+    $('rc-stats').hidden = yes || r.n === 0;
+    $('rc-n').textContent = String(r.n);
+    $('rc-s').textContent = (r.s / 10).toFixed(1);
+    show('receipt');
+  }
+
+  /* ---------- 作る画面 ---------- */
+  const form = $('form');
+  const F = { from: $('f-from'), to: $('f-to'), plan: $('f-plan'), d1: $('f-date1'), d2: $('f-date2'), d3: $('f-date3'), place: $('f-place'), note: $('f-note') };
+  const DRAFT_KEY = 'osasoi-draft';
+  function readForm() {
+    const lv = document.querySelector('input[name="level"]:checked');
+    return cleanInvite({ f: F.from.value || ' ', t: F.to.value || ' ', p: F.plan.value, c: [F.d1.value, F.d2.value, F.d3.value], w: F.place.value, n: F.note.value, l: lv ? Number(lv.value) : 1 })
+      || { f: str(F.from.value, 20), t: str(F.to.value, 20), p: str(F.plan.value, 20) || 'デート',
+        c: [...new Set([F.d1.value, F.d2.value, F.d3.value].map((s) => parseDT(s)).filter(Boolean).map(keyDT))].sort(),
+        w: str(F.place.value, 40), n: str(F.note.value, 80), l: lv ? Number(lv.value) : 1 };
+  }
+  function setErr(input, msg) {
+    const el = $(`${input.id}-err`);
+    input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    el.textContent = msg || ''; el.hidden = !msg;
+    return !msg;
+  }
+  function defaultDate() {
+    const d = new Date();
+    d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7 || 7));
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T19:00`;
+  }
+  function updateMock() {
+    const d = readForm();
+    $('m-to').textContent = `${d.t || '（相手の名前）'}さんへ`;
+    phrases($('m-title'), [`${d.p}に`, '行きませんか？']);
+    $('m-note').textContent = d.n; $('m-note').hidden = !d.n;
+    const rows = [];
+    if (d.c.length) rows.push(['いつ', d.c.map((s) => fmtDT(parseDT(s)))]);
+    if (d.w) rows.push(['どこで', [d.w]]);
+    facts($('m-facts'), rows);
+    $('m-from').textContent = `${d.f || '（あなたの名前）'}より`;
+  }
+  function saveDraft() {
+    try {
+      const lv = document.querySelector('input[name="level"]:checked');
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ from: F.from.value, to: F.to.value, plan: F.plan.value, d1: F.d1.value, d2: F.d2.value, d3: F.d3.value, place: F.place.value, note: F.note.value, level: lv ? lv.value : '1' }));
+    } catch (e) { /* 保存できない環境では何もしない */ }
+  }
+  function restoreDraft() {
+    try {
+      const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+      if (!d || typeof d !== 'object') return;
+      F.from.value = str(d.from, 20); F.to.value = str(d.to, 20); F.plan.value = str(d.plan, 20) || 'デート';
+      F.place.value = str(d.place, 40); F.note.value = str(d.note, 80);
+      [['d1', F.d1], ['d2', F.d2], ['d3', F.d3]].forEach(([k, el]) => { const p = parseDT(d[k]); el.value = p && !isPast(p) ? keyDT(p) : ''; });
+      const lv = $(`lv-${[0, 1, 2].includes(Number(d.level)) ? Number(d.level) : 1}`);
+      if (lv) lv.checked = true;
+    } catch (e) { /* 読めない下書きは使わない */ }
+  }
+  form.addEventListener('input', () => { updateMock(); saveDraft(); });
+  form.addEventListener('change', () => { updateMock(); saveDraft(); });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = readForm();
+    const checks = [
+      setErr(F.from, d.f ? '' : 'あなたの名前を入れてください。'),
+      setErr(F.to, d.t ? '' : '相手の名前を入れてください。'),
+    ];
+    [F.d1, F.d2, F.d3].forEach((el, i) => {
+      const p = parseDT(el.value);
+      const msg = !el.value && i === 0 ? '候補の日時を1つ入れてください。'
+        : el.value && !p ? '日時を入れ直してください。'
+        : p && isPast(p) ? '過ぎた日時になっています。これからの日時を入れてください。' : '';
+      checks.push(setErr(el, msg));
+    });
+    if (checks.includes(false)) {
+      const bad = form.querySelector('[aria-invalid="true"]');
+      if (bad) bad.focus();
+      return;
+    }
+    const url = linkFor('d', d);
+    $('link-out').value = url;
+    $('send-line').href = lineUrl(`${d.t}さんへ。おさそい状が届いています。\n${url}`);
+    const note = $('ctx-note');
+    note.hidden = CTX === 'public';
+    note.textContent = CTX === 'demo' ? 'ここはお試し用のページなので、送れるリンクは作れません。公開したページで開くと、リンクを作って送れます。相手の画面は下のボタンで試せます。'
+      : CTX === 'local' ? 'このリンクは、今はこの端末でしか開けません。ページを公開してから作ったリンクを送ってください。' : '';
+    $('link-box').hidden = CTX === 'demo';
+    phrases($('result-title'), CTX === 'demo' ? ['中身は', 'これでOKです'] : ['このリンクを', '送ってください']);
+    const box = $('result');
+    box.hidden = false;
+    box.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    $('result-title').focus({ preventScroll: true });
+  });
+  $('copy-link').addEventListener('click', () => copyAndTell($('link-out').value));
+  function tryIt() {
+    const d = readForm();
+    d.f = d.f || 'あなた'; d.t = d.t || 'あいて';
+    startInvite(d, true);
+  }
+  $('try').addEventListener('click', tryIt);
+  $('try2').addEventListener('click', tryIt);
+  function showCreate() {
+    preview = false; chase.done = true;
+    document.body.classList.remove('is-preview');
+    $('preview-bar').hidden = true;
+    document.title = 'おさそい状メーカー';
+    updateMock();
+    show('create');
+  }
+  $('back-create').addEventListener('click', showCreate);
+  document.querySelectorAll('.make-own').forEach((a) => { a.href = BASE; });
+
+  /* ---------- 入口 ---------- */
+  restoreDraft();
+  if (!F.d1.value) F.d1.value = defaultDate();
+  const hash = location.hash || '';
+  const invited = hash.startsWith('#d=') ? cleanInvite(decode(hash.slice(3))) : null;
+  const replied = hash.startsWith('#r=') ? cleanReceipt(decode(hash.slice(3))) : null;
+  if (invited) startInvite(invited, false);
+  else if (replied) showReceipt(replied);
+  else {
+    showCreate();
+    if (hash.startsWith('#d=') || hash.startsWith('#r=')) toast('リンクを読み取れませんでした。もう一度送ってもらってください。');
+  }
+})();
+</script>
+</body>
+</html>
