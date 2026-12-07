@@ -8,7 +8,6 @@
 <meta property="og:title" content="おさそい状が届いています">
 <meta property="og:description" content="タップして、お返事をお願いします。">
 <meta property="og:type" content="website">
-<meta name="robots" content="noindex">
 <meta name="theme-color" content="#FFF1F2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -187,6 +186,18 @@ body.is-preview .arena-box{top:calc(64px + env(safe-area-inset-top))}
 .foot a{color:var(--ink);font-weight:700;text-underline-offset:4px;border-radius:4px}
 body.is-preview .foot{display:none}
 
+/* credit */
+.credit{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;max-width:100%;margin-top:14px;font-size:12px;line-height:1.5}
+.credit a{display:inline-block;padding:9px 4px;color:var(--ink-soft);text-decoration:underline;text-decoration-color:var(--heart);text-underline-offset:3px;border-radius:4px}
+.credit a:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+/* 誘いの画面では、逃げる「いいえ」が入れない画面下の帯（.arena-box の外）に、小さく1行だけ出す */
+body[data-view="invite"] main{padding-bottom:max(32px,calc(26px + env(safe-area-inset-bottom)))}
+body[data-view="invite"] .credit{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom);height:18px;margin:0;overflow:hidden;font-size:10px;line-height:18px}
+body[data-view="invite"] .credit a{padding:0 8px;text-decoration:none;opacity:.85}
+body[data-view="invite"] .credit-works{display:none}
+/* 追いかけている間は、押し間違えないようにリンクを止める */
+body:has(#view-invite:not([hidden]) .no-slot.is-empty) .credit a{pointer-events:none}
+
 /* maker */
 .view-create{gap:20px}
 .masthead{display:flex;flex-direction:column;gap:10px}
@@ -241,6 +252,7 @@ form .opts legend{font-size:15px;font-weight:700;margin-bottom:6px}
 }
 @media (min-width:880px){
   main{padding-top:48px;padding-bottom:56px}
+  body[data-view="invite"] main{padding-bottom:max(56px,calc(26px + env(safe-area-inset-bottom)))}
   .view-create{max-width:940px}
   .masthead{max-width:560px}
   .masthead h1{font-size:46px}
@@ -481,6 +493,12 @@ form .opts legend{font-size:15px;font-weight:700;margin-bottom:6px}
       <a id="rc-new" class="btn make-own">新しいおさそい状を作る</a>
     </div>
   </section>
+
+  <!-- 作者表記（誘いの画面では、画面下の帯に小さく1行だけ出す） -->
+  <footer class="credit">
+    <a href="https://ermncontent.com/?utm_source=osasoi&amp;utm_medium=app&amp;utm_campaign=credit" target="_blank" rel="noopener">つくった人：合同会社ERMNContent</a>
+    <a class="credit-works" href="works.html" target="_blank" rel="noopener">ほかの作品を見る</a>
+  </footer>
 </main>
 
 <div class="arena">
@@ -625,6 +643,7 @@ form .opts legend{font-size:15px;font-weight:700;margin-bottom:6px}
   }
   function show(name) {
     VIEWS.forEach((v) => { const el = $(`view-${v}`); el.hidden = v !== name; el.classList.remove('is-entering'); });
+    document.body.dataset.view = name;
     const el = $(`view-${name}`);
     void el.offsetWidth;
     el.classList.add('is-entering');

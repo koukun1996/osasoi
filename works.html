@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ERMNContentの作品</title>
+<meta name="description" content="飲みの場や日常がちょっと盛り上がるWebアプリを作っている、合同会社ERMNContentの作品集です。">
+<meta property="og:title" content="ERMNContentの作品">
+<meta property="og:description" content="飲みの場や日常がちょっと盛り上がるWebアプリを作っている、合同会社ERMNContentの作品集です。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://koukun1996.github.io/osasoi/works.html">
+<meta name="theme-color" content="#FFF1F2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* index.html（おさそい状）と同じ色・文字・カードの形 */
+  color-scheme: light;
+  --bg:#FFF1F2;
+  --bg-dot:#FECDD3;
+  --heart:#FDA4AF;
+  --card:#FFFFFF;
+  --ink:#4C0519;
+  --ink-soft:#7A2E44;
+  --primary:#E11D48;
+  --on-primary:#FFFFFF;
+  --accent:#FDE047;
+  --focus:#1D4ED8;
+  --font-display:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+  --font-body:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+  --radius:22px;
+  --bw:3px;
+  --ease-back:cubic-bezier(.34,1.56,.64,1);
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+  --t-quick:140ms;
+  --t-slow:420ms;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100%;display:flex;flex-direction:column;
+  font-family:var(--font-body);font-weight:500;font-size:16px;line-height:1.65;color:var(--ink);
+  background-color:var(--bg);
+  background-image:radial-gradient(var(--bg-dot) 1.5px,transparent 1.6px);
+  background-size:22px 22px;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;overflow-x:hidden;
+}
+main{
+  position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:max(28px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+}
+h1,h2,p,ul{margin:0}
+h1{font-family:var(--font-display);font-weight:900;font-size:clamp(26px,7.4vw,34px);line-height:1.32;text-wrap:balance;word-break:auto-phrase;overflow-wrap:anywhere}
+h2{font-family:var(--font-display);font-weight:900;font-size:24px;line-height:1.32;overflow-wrap:anywhere}
+.ph{display:inline-block;max-width:100%}
+.icon{width:20px;height:20px;flex:none;fill:currentColor}
+
+/* ambient layer */
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.sky svg{position:absolute;width:var(--sz,34px);height:var(--sz,34px);fill:var(--heart);opacity:.7;animation:drift var(--dur,11s) ease-in-out infinite alternate}
+.sky svg:nth-child(1){left:5%;top:8%;--sz:28px;--dur:10s;--rot:-14deg}
+.sky svg:nth-child(2){right:7%;top:16%;--sz:44px;--dur:13s;--rot:12deg}
+.sky svg:nth-child(3){left:10%;bottom:12%;--sz:40px;--dur:12s;--rot:8deg}
+.sky svg:nth-child(4){right:11%;bottom:20%;--sz:26px;--dur:9s;--rot:-10deg}
+.sky svg:nth-child(5){left:46%;top:3%;--sz:20px;--dur:14s;--rot:20deg}
+.sky svg:nth-child(6){left:30%;bottom:4%;--sz:22px;--dur:11s;--rot:-22deg}
+@keyframes drift{from{transform:translateY(0) rotate(var(--rot,0deg))}to{transform:translateY(-22px) rotate(calc(var(--rot,0deg) + 10deg))}}
+
+/* page */
+.view{width:100%;max-width:440px;display:flex;flex-direction:column;gap:20px}
+.masthead{display:flex;flex-direction:column;gap:10px}
+.masthead h1{font-size:clamp(28px,8.4vw,40px)}
+.masthead,.card{animation:pop-in var(--t-slow) var(--ease-back)}
+@keyframes pop-in{from{transform:translateY(16px) scale(.95)}to{transform:none}}
+.chip{
+  align-self:flex-start;background:var(--accent);color:var(--ink);border:2px solid var(--ink);border-radius:999px;
+  padding:1px 12px;font-weight:700;font-size:13px;transform:rotate(-3deg);
+}
+.lede{color:var(--ink-soft);font-size:15px}
+
+/* 作品のカード：1枚＝1作品。足す時は <li class="card work"> をコピーする */
+.works{list-style:none;padding:0;display:flex;flex-direction:column;gap:20px}
+.card{
+  position:relative;background:var(--card);border:var(--bw) solid var(--ink);border-radius:var(--radius);
+  box-shadow:0 6px 0 var(--ink);padding:26px 20px 22px;display:flex;flex-direction:column;gap:14px;
+}
+
+/* buttons */
+.btn{
+  appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:10px 18px;
+  font:inherit;font-weight:700;font-size:17px;line-height:1.3;text-align:center;text-decoration:none;color:var(--ink);background:var(--card);
+  border:var(--bw) solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);cursor:pointer;
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  transition:transform var(--t-quick) var(--ease-out),box-shadow var(--t-quick) var(--ease-out);
+}
+@media (hover:hover){.btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--ink)}}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.btn-primary{background:var(--primary);color:var(--on-primary)}
+.contact .btn{font-size:15px;flex-wrap:wrap;gap:0}
+
+/* wider screens */
+@media (min-width:600px){
+  .view{max-width:480px}
+  .card{padding:32px 28px 28px}
+}
+@media (min-width:880px){
+  main{padding-top:48px;padding-bottom:56px}
+  .masthead h1{font-size:46px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 2.9 4.5 6.6 4.5c2 0 3.6 1 5.4 3 1.8-2 3.4-3 5.4-3 3.7 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.5-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></symbol>
+  </defs>
+</svg>
+
+<div class="sky" aria-hidden="true">
+  <svg><use href="#i-heart"/></svg><svg><use href="#i-heart"/></svg><svg><use href="#i-heart"/></svg>
+  <svg><use href="#i-heart"/></svg><svg><use href="#i-heart"/></svg><svg><use href="#i-heart"/></svg>
+</div>
+
+<main>
+  <div class="view">
+    <header class="masthead">
+      <p class="chip">作品集</p>
+      <h1><span class="ph">ERMNContentの</span><span class="ph">作品</span></h1>
+      <p class="lede">合同会社ERMNContentは、飲みの場や日常がちょっと盛り上がるWebアプリを作っている会社です。気になるものがあれば、そのまま遊んでみてください。</p>
+    </header>
+
+    <ul class="works">
+      <!-- 作品を足す時：下の <li class="card work"> から </li> までをコピーして、札・名前・説明・リンク先を書き換える -->
+      <li class="card work">
+        <p class="chip">「いいえ」が逃げる</p>
+        <h2>おさそい状</h2>
+        <p class="lede">相手が「いいえ」を押そうとすると、ボタンが逃げるおさそい状です。リンクを作って、LINEで送るだけで使えます。</p>
+        <a class="btn btn-primary" href="index.html"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>あそぶ</a>
+      </li>
+    </ul>
+
+    <p class="contact">
+      <a class="btn" href="https://ermncontent.com/?utm_source=osasoi&amp;utm_medium=works&amp;utm_campaign=credit"><span class="ph">アプリやWebサイトの</span><span class="ph">制作のご相談はこちら</span></a>
+    </p>
+  </div>
+</main>
+</body>
+</html>
