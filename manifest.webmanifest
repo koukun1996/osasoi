@@ -1,0 +1,16 @@
+{
+  "name": "おさそい状｜「いいえ」が逃げるおさそい状",
+  "short_name": "おさそい状",
+  "description": "相手が「いいえ」を押そうとすると、ボタンが逃げるおさそい状です。リンクを作って、LINEで送るだけで使えます。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF1F2",
+  "theme_color": "#FFF1F2",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
